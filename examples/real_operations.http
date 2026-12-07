@@ -1,0 +1,220 @@
+@baseUrl = http://127.0.0.1:8000
+@apiKey = replace-with-your-ERPILOT_API_KEY
+
+### 1) Create the real primary supplier
+POST {{baseUrl}}/master-data/suppliers
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "supplier-2026-0001",
+  "actor": "buyer@company.com",
+  "source": "ERP",
+  "supplier_name": "Your Real Supplier",
+  "contact_name": "Supplier Contact",
+  "email": "supplier@real-domain.com",
+  "phone": "+90 555 000 00 00",
+  "lead_time_days": 5
+}
+
+### 2) Create the real alternative supplier
+POST {{baseUrl}}/master-data/suppliers
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "supplier-2026-0002",
+  "actor": "buyer@company.com",
+  "source": "ERP",
+  "supplier_name": "Your Real Alternative Supplier",
+  "contact_name": "Alternative Contact",
+  "email": "alternative@real-domain.com",
+  "phone": "+90 555 000 00 01",
+  "lead_time_days": 2
+}
+
+### 3) Create the real customer
+POST {{baseUrl}}/master-data/customers
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "customer-2026-0001",
+  "actor": "sales@company.com",
+  "source": "CRM",
+  "customer_name": "Your Real Customer",
+  "customer_type": "Corporate",
+  "email": "customer@real-domain.com",
+  "phone": "+90 555 000 10 00",
+  "city": "Istanbul",
+  "country": "Türkiye"
+}
+
+### 4) Create the real warehouse
+POST {{baseUrl}}/master-data/warehouses
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "warehouse-2026-0001",
+  "actor": "warehouse@company.com",
+  "source": "WMS",
+  "warehouse_name": "Your Real Main Warehouse",
+  "city": "Istanbul",
+  "country": "Türkiye"
+}
+
+### 5) Create the real product
+POST {{baseUrl}}/master-data/products
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "product-2026-0001",
+  "actor": "catalog@company.com",
+  "source": "ERP",
+  "supplier_id": 1,
+  "sku": "YOUR-REAL-SKU-001",
+  "product_name": "Your Real Product",
+  "category": "Your Category",
+  "unit_price": 2000,
+  "reorder_level": 10
+}
+
+### 6) Add the approved primary-supplier cost
+POST {{baseUrl}}/master-data/product-suppliers
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "offer-2026-0001",
+  "actor": "buyer@company.com",
+  "source": "ERP",
+  "product_id": 1,
+  "supplier_id": 1,
+  "unit_cost": 1000,
+  "lead_time_days": 7,
+  "minimum_order_quantity": 1,
+  "is_preferred": true
+}
+
+### 7) Add a real approved alternative-supplier cost
+POST {{baseUrl}}/master-data/product-suppliers
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "offer-2026-0002",
+  "actor": "buyer@company.com",
+  "source": "ERP",
+  "product_id": 1,
+  "supplier_id": 2,
+  "unit_cost": 1050,
+  "lead_time_days": 2,
+  "minimum_order_quantity": 1,
+  "is_preferred": false
+}
+
+### 8) Record a verified opening-stock receipt/adjustment
+POST {{baseUrl}}/inventory/adjustments
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "stock-count-2026-0001",
+  "product_id": 1,
+  "warehouse_id": 1,
+  "quantity_delta": 61,
+  "reserved_delta": 0,
+  "reason": "Physical opening count",
+  "reference": "COUNT-2026-0001",
+  "actor": "warehouse@company.com",
+  "source": "WMS"
+}
+
+### 9) Scenario 1 input: a real completed sale
+POST {{baseUrl}}/sales-orders/completed
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "pos-sale-2026-0001",
+  "order_number": "SO-2026-0001",
+  "customer_id": 1,
+  "warehouse_id": 1,
+  "items": [
+    {
+      "product_id": 1,
+      "quantity": 55
+    }
+  ],
+  "use_reserved_stock": false,
+  "trigger_rules": true,
+  "actor": "cashier@company.com",
+  "source": "POS"
+}
+
+### 10) Create a real purchase order before supplier events
+POST {{baseUrl}}/purchase-orders
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "po-import-2026-0001",
+  "order_number": "PO-2026-0001",
+  "product_id": 1,
+  "supplier_id": 1,
+  "quantity": 50,
+  "unit_cost": 1000,
+  "status": "Approved",
+  "expected_delivery_date": "2026-07-29T00:00:00",
+  "actor": "buyer@company.com",
+  "source": "ERP"
+}
+
+### 11) Scenario 2 input: verified supplier delay
+POST {{baseUrl}}/supplier-events/delivery-delays
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "supplier-delay-2026-0001",
+  "order_number": "PO-2026-0001",
+  "sender_email": "supplier@real-domain.com",
+  "old_delivery_date": "2026-07-29T00:00:00",
+  "new_delivery_date": "2026-08-05T00:00:00",
+  "actor": "supplier@real-domain.com",
+  "source": "SupplierPortal"
+}
+
+### 12) Scenario 3 input: verified supplier price proposal
+POST {{baseUrl}}/supplier-events/price-proposals
+X-ERPilot-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "idempotency_key": "supplier-price-2026-0001",
+  "order_number": "PO-2026-0001",
+  "sender_email": "supplier@real-domain.com",
+  "old_unit_cost": 1000,
+  "proposed_unit_cost": 1800,
+  "currency": "TRY",
+  "effective_date": "2026-08-01T00:00:00",
+  "actor": "supplier@real-domain.com",
+  "source": "SupplierPortal"
+}
+
+### Inspect complete SQL-backed audit output
+GET {{baseUrl}}/audit/events
+
+### Inspect inbound events and their status
+GET {{baseUrl}}/audit/inbound-events
+
+### Inspect stock movements
+GET {{baseUrl}}/inventory/movements
+
+### Inspect supplier messages, proposals and approvals
+GET {{baseUrl}}/supplier-events
+
+### Inspect persistent frontend alerts
+GET {{baseUrl}}/alerts

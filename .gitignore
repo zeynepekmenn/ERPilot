@@ -1,0 +1,24 @@
+# Environment variables - NEVER UPLOAD
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+.test-venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Database
+*.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE and macOS
+.vscode/
+.idea/
+.DS_Store
